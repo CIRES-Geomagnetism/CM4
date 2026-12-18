@@ -27,7 +27,7 @@ CM4_MESSAGES = {
 
    
 def py_mat_cm4_arr(alt: list[float], lat: list[float], lon: list[float], dst: list[float], f107: list[float],pred: list[bool] = None, 
-                   core_nmin: int = 1, core_nmax: int = 13, crust_nmin: int = 14, crust_nmax: int = 45, geodflag: int = 1,
+                   core_nmin: int = 1, core_nmax: int = 13, crust_nmin: int = 14, crust_nmax: int = 65, geodflag: int = 1,
                    year: int = None, month: int = None, day: int = None, hour: int = None, minute: int = None, MJD_time: list[float] = None) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     if geodflag is falsy (0, False, etc) inputs are interpreted as geocentric latitude and radial altitude (radius-earth radius), 

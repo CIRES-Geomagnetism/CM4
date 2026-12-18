@@ -147,6 +147,11 @@ def generate_python_output(inputs: dict, fieldname: str):
 
     gclat, radial_alt = geodetic_position_to_geocentric(geod_lat, alt)
 
+    dates = inputs["date"]
+
+    if fieldname == "crust":
+        dates = [2000.0]*len(inputs["date"])
+
 
 
     out_b, core, crust, magnetosphere, ionosphere = py_mat_cm4_arr(radial_alt,
@@ -155,7 +160,7 @@ def generate_python_output(inputs: dict, fieldname: str):
                                                                    inputs["dst"],
                                                                    inputs["f107"],
                                                                    pred=preds,
-                                                                   MJD_time=inputs["date"],
+                                                                   MJD_time=dates,
                                                                    geodflag=0)
 
 
