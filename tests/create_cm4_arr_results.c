@@ -32,7 +32,7 @@ int main(int argc, char* argv[]) {
 
     bool pred1 = true, pred2 = true, pred3  = true, pred4  = true, pred5  = true, pred6 = true;
     bool CORD = false; // True for geodetic; False for geocentric
-    int NHMF1 = 13, NHMF2 = 45, NLMF1 = 1, NLMF2 = 14;
+    int NHMF1 = 13, NHMF2 = 65, NLMF1 = 1, NLMF2 = 14;
     char cof_path[512] = "umdl.CM4";
     double jmdl[3][4];
 
@@ -83,6 +83,7 @@ int main(int argc, char* argv[]) {
     double* lats  = malloc(max_rows*sizeof(double));
     double* lons  = malloc(max_rows*sizeof(double));
     double* uts   = malloc(max_rows*sizeof(double));
+
     double* alts  = malloc(max_rows*sizeof(double));
     double* dsts  = malloc(max_rows*sizeof(double));
     double* f107s = malloc(max_rows*sizeof(double));
@@ -101,32 +102,46 @@ int main(int argc, char* argv[]) {
         printf("Warning: expected 3000 rows, but got %d rows.\n", N);
     }
 
+
+
+
+
     double bmdl[3][7][N];
     double B[3][7][N];
     int cerr = 0;
 
-    call_cm4_arr(uts,geocLat,lons,radAlt,dsts,f107s,
-                    &pred1,&pred2,&pred3,&pred4,&pred5,&pred6,
-                    &CORD,
-                    &NHMF1,&NHMF2,
-                    &NLMF1,&NLMF2,
-                    &N,
-                    cof_path,
-                    (double*) bmdl,
-                    (double*) jmdl, &cerr);
+    if (strncmp(key, "crust", sizeof(key)) == 0){
+      double* crust_uts = malloc(max_rows*sizeof(double));
+      for (int i = 0; i < max_rows; i++) {
+        crust_uts[i] = 2000.0;
+      }
 
-   fortran_to_c_order((double*)bmdl, (double*)B, 3, 7, N);
+      call_cm4_arr(crust_uts, geocLat, lons, radAlt, dsts, f107s, &pred1, &pred2,
+                   &pred3, &pred4, &pred5, &pred6, &CORD, &NHMF1, &NHMF2,
+                   &NLMF1, &NLMF2, &N, cof_path, (double *)bmdl, (double *)jmdl,
+                   &cerr);
 
+      free(crust_uts);
+    } else{
+        call_cm4_arr(uts, geocLat, lons, radAlt, dsts, f107s, &pred1, &pred2,
+                   &pred3, &pred4, &pred5, &pred6, &CORD, &NHMF1, &NHMF2,
+                   &NLMF1, &NLMF2, &N, cof_path, (double *)bmdl, (double *)jmdl,
+                   &cerr);
+    }
 
-   FILE* fpw = fopen(out_file, "w");
-   write_header(fpw);
-   write_outputs(uts, lats, lons, alts, dsts, f107s, N, B, fpw, key, geocLat, radAlt);
-   fclose(fpw);
+    fortran_to_c_order((double *)bmdl, (double *)B, 3, 7, N);
+
+    FILE *fpw = fopen(out_file, "w");
+    write_header(fpw);
+    write_outputs(uts, lats, lons, alts, dsts, f107s, N, B, fpw, key, geocLat,
+                  radAlt);
+    fclose(fpw);
 
     // Free allocated memory
     free(lats);
     free(lons);
     free(uts);
+
     free(alts);
     free(dsts);
     free(f107s);
